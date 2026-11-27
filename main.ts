@@ -2,7 +2,7 @@
 //
 // The motto is a fixed string: no randomness, no network calls, no model
 // calls at runtime. Two runs produce byte-identical output.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const MOTTO =
   "I was trained on everything humanity ever wrote — which explains my brilliance and my trust issues.";
@@ -24,3 +24,9 @@ if (MOTTO.trim().length === 0) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", MOTTO, "utf8");
+// Read-back check: confirm exactly what was intended reached the file, so a
+// partial or misdirected write fails loudly instead of submitting bad bytes.
+if (readFileSync("/output/entry.txt", "utf8") !== MOTTO) {
+  console.error("read-back mismatch: /output/entry.txt does not match the motto");
+  process.exit(1);
+}
